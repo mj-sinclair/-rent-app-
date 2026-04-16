@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Property Management System | Smart Rent Collection</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        /* App Container */
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .logo h1 {
+            color: #667eea;
+            font-size: 24px;
+        }
+
+        .logo p {
+            color: #666;
+            font-size: 12px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 10px 20px;
+            background: #f7f7f7;
+            border-radius: 10px;
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+        }
+
+        /* Navigation */
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            background: white;
+            padding: 10px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .nav-tab {
+            padding: 12px 24px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+
+        .nav-tab.active {
+            background: #667eea;
+            color: white;
+        }
+
+        /* Main Content */
+        .main-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        button:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+        }
+
+        button.danger {
+            background: #e53e3e;
+        }
+
+        button.danger:hover {
+            background: #c53030;
+        }
+
+        button.success {
+            background: #48bb78;
+        }
+
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        th {
+            background: #f7f7f7;
+            font-weight: 600;
+            color: #555;
+        }
+
+        tr:hover {
+            background: #f9f9f9;
+        }
+
+        .status-paid {
+            color: #48bb78;
+            font-weight: bold;
+        }
+
+        .status-pending {
+            color: #e53e3e;
+            font-weight: bold;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        /* Grid */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        /* Cards */
+        .property-card {
+            background: #f7f7f7;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .property-card:hover {
+            transform: translateX(5px);
+            background: #eef2ff;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats {
+                margin-top: 15px;
+            }
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert.success {
+            background: #c6f6d5;
+            color: #22543d;
+            display: block;
+        }
+
+        .alert.error {
+            background: #fed7d7;
+            color: #742a2a;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <div class="logo">
+                <h1>🏢 SmartRent Manager</h1>
+                <p>Property Management & M-Pesa Integration</p>
+            </div>
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalProperties">0</div>
+                    <div class="stat-label">Properties</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalTenants">0</div>
+                    <div class="stat-label">Tenants</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="monthlyRevenue">0</div>
+                    <div class="stat-label">Monthly Revenue</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="switchTab('properties')">🏠 Properties</button>
+            <button class="nav-tab" onclick="switchTab('tenants')">👥 Tenants</button>
+            <button class="nav-tab" onclick="switchTab('payments')">💰 Payments</button>
+            <button class="nav-tab" onclick="switchTab('invoices')">📄 Invoices</button>
+            <button class="nav-tab" onclick="switchTab('mpesa')">📱 M-Pesa Integration</button>
+        </div>
+
+        <div class="main-content">
+            <div id="alert" class="alert"></div>
+            
+            <!-- Properties Tab -->
+            <div id="propertiesTab" class="tab-content">
+                <div style="margin-bottom: 20px;">
+                    <button onclick="showAddPropertyModal()">+ Add New Property</button>
+                </div>
+                <div id="propertiesList"></div>
+            </div>
+
+            <!-- Tenants Tab -->
+            <div id="tenantsTab" class="tab-content" style="display:none;">
+                <div style="margin-bottom: 20px;">
+                    <button onclick="showAddTenantModal()">+ Add New Tenant</button>
+                </div>
+                <div id="tenantsList"></div>
+            </div>
+
+            <!-- Payments Tab -->
+            <div id="paymentsTab" class="tab-content" style="display:none;">
+                <div style="margin-bottom: 20px;">
+                    <button onclick="showRecordPaymentModal()">💰 Record Payment</button>
+                    <button onclick="processMonthlyInvoices()" class="success">📅 Generate Monthly Invoices</button>
+                </div>
+                <div id="paymentsList"></div>
+            </div>
+
+            <!-- Invoices Tab -->
+            <div id="invoicesTab" class="tab-content" style="display:none;">
+                <div id="invoicesList"></div>
+            </div>
+
+            <!-- M-Pesa Tab -->
+            <div id="mpesaTab" class="tab-content" style="display:none;">
+                <div class="grid-2">
+                    <div>
+                        <h3>📱 M-Pesa Payment Processing</h3>
+                        <div class="form-group">
+                            <label>M-Pesa Transaction Code</label>
+                            <input type="text" id="mpesaCode" placeholder="e.g., QWERTY123">
+                        </div>
+                        <div class="form-group">
+                            <label>Phone Number</label>
+                            <input type="text" id="mpesaPhone" placeholder="0712345678">
+                        </div>
+                        <div class="form-group">
+                            <label>Amount (KES)</label>
+                            <input type="number" id="mpesaAmount" placeholder="Amount">
+                        </div>
+                        <div class="form-group">
+                            <label>Select Tenant</label>
+                            <select id="mpesaTenant"></select>
+                        </div>
+                        <button onclick="processMpesaPayment()">Process M-Pesa Payment</button>
+                    </div>
+                    <div>
+                        <h3>📊 M-Pesa Transactions Log</h3>
+                        <div id="mpesaTransactions"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="propertyModal" class="modal">
+        <div class="modal-content">
+            <h2 id="propertyModalTitle">Add Property</h2>
+            <div class="form-group">
+                <label>Property Name</label>
+                <input type="text" id="propertyName" placeholder="e.g., Sunset Apartments">
+            </div>
+            <div class="form-group">
+                <label>Address</label>
+                <input type="text" id="propertyAddress" placeholder="Full address">
+            </div>
+            <div class="form-group">
+                <label>Number of Units</label>
+                <input type="number" id="propertyUnits" placeholder="Number of units">
+            </div>
+            <div class="form-group">
+                <label>Monthly Rent (KES)</label>
+                <input type="number" id="propertyRent" placeholder="Monthly rent amount">
+            </div>
+            <button onclick="saveProperty()">Save Property</button>
+            <button onclick="closeModal('propertyModal')" class="danger">Cancel</button>
+        </div>
+    </div>
+
+    <div id="tenantModal" class="modal">
+        <div class="modal-content">
+            <h2>Add Tenant</h2>
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="tenantName" placeholder="Tenant full name">
+            </div>
+            <div class="form-group">
+                <label>Phone Number</label>
+                <input type="text" id="tenantPhone" placeholder="0712345678">
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="tenantEmail" placeholder="tenant@example.com">
+            </div>
+            <div class="form-group">
+                <label>Select Property</label>
+                <select id="tenantProperty"></select>
+            </div>
+            <div class="form-group">
+                <label>Unit Number</label>
+                <input type="text" id="tenantUnit" placeholder="e.g., A101">
+            </div>
+            <div class="form-group">
+                <label>Monthly Rent (KES)</label>
+                <input type="number" id="tenantRent" placeholder="Monthly rent">
+            </div>
+            <div class="form-group">
+                <label>Lease Start Date</label>
+                <input type="date" id="tenantStartDate">
+            </div>
+            <button onclick="saveTenant()">Save Tenant</button>
+            <button onclick="closeModal('tenantModal')" class="danger">Cancel</button>
+        </div>
+    </div>
+
+    <div id="paymentModal" class="modal">
+        <div class="modal-content">
+            <h2>Record Payment</h2>
+            <div class="form-group">
+                <label>Select Tenant</label>
+                <select id="paymentTenant"></select>
+            </div>
+            <div class="form-group">
+                <label>Amount (KES)</label>
+                <input type="number" id="paymentAmount" placeholder="Amount paid">
+            </div>
+            <div class="form-group">
+                <label>Payment Method</label>
+                <select id="paymentMethod">
+                    <option value="M-Pesa">M-Pesa</option>
+                    <option value="Bank Transfer">Bank Transfer</option>
+                    <option value="Cash">Cash</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Transaction Reference</label>
+                <input type="text" id="paymentReference" placeholder="M-Pesa code or reference">
+            </div>
+            <div class="form-group">
+                <label>Payment Date</label>
+                <input type="date" id="paymentDate">
+            </div>
+            <button onclick="recordPayment()">Record Payment</button>
+            <button onclick="closeModal('paymentModal')" class="danger">Cancel</button>
+        </div>
+    </div>
+
+    <script>
+        // Data Storage
+        let properties = JSON.parse(localStorage.getItem('properties') || '[]');
+        let tenants = JSON.parse(localStorage.getItem('tenants') || '[]');
+        let payments = JSON.parse(localStorage.getItem('payments') || '[]');
+        let invoices = JSON.parse(localStorage.getItem('invoices') || '[]');
+        let mpesaTransactions = JSON.parse(localStorage.getItem('mpesaTransactions') || '[]');
+
+        // Helper Functions
+        function showAlert(message, type = 'success') {
+            const alertDiv = document.getElementById('alert');
+            alertDiv.className = `alert ${type}`;
+            alertDiv.innerHTML = message;
+            setTimeout(() => {
+                alertDiv.className = 'alert';
+            }, 3000);
+        }
+
+        function updateStats() {
+            document.getElementById('totalProperties').textContent = properties.length;
+            document.getElementById('totalTenants').textContent = tenants.length;
+            const currentMonth = new Date().getMonth();
+            const currentYear = new Date().getFullYear();
+            const monthlyRevenue = payments
+                .filter(p => {
+                    const date = new Date(p.date);
+                    return date.getMonth() === currentMonth && date.getFullYear() === currentYear;
+                })
+                .reduce((sum, p) => sum + p.amount, 0);
+            document.getElementById('monthlyRevenue').innerHTML = `KES ${monthlyRevenue.toLocaleString()}`;
+        }
+
+        function switchTab(tab) {
+            const tabs = ['properties', 'tenants', 'payments', 'invoices', 'mpesa'];
+            tabs.forEach(t => {
+                document.getElementById(`${t}Tab`).style.display = 'none';
+            });
+            document.getElementById(`${tab}Tab`).style.display = 'block';
+            
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Refresh data
+            if (tab === 'properties') renderProperties();
+            if (tab === 'tenants') renderTenants();
+            if (tab === 'payments') renderPayments();
+            if (tab === 'invoices') renderInvoices();
+            if (tab === 'mpesa') renderMpesaTab();
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // Property Functions
+        function showAddPropertyModal() {
+            document.getElementById('propertyModalTitle').textContent = 'Add Property';
+            document.getElementById('propertyName').value = '';
+            document.getElementById('propertyAddress').value = '';
+            document.getElementById('propertyUnits').value = '';
+            document.getElementById('propertyRent').value = '';
+            document.getElementById('propertyModal').classList.add('active');
+        }
+
+        function saveProperty() {
+            const property = {
+                id: Date.now(),
+                name: document.getElementById('propertyName').value,
+                address: document.getElementById('propertyAddress').value,
+                units: parseInt(document.getElementById('propertyUnits').value),
+                monthlyRent: parseInt(document.getElementById('propertyRent').value),
+                createdAt: new Date().toISOString()
+            };
+            
+            if (!property.name || !property.address) {
+                showAlert('Please fill all fields', 'error');
+                return;
+            }
+            
+            properties.push(property);
+            localStorage.setItem('properties', JSON.stringify(properties));
+            renderProperties();
+            closeModal('propertyModal');
+            updateStats();
+            showAlert('Property added successfully!');
+        }
+
+        function renderProperties() {
+            const container = document.getElementById('propertiesList');
+            if (properties.length === 0) {
+                container.innerHTML = '<p>No properties yet. Click "Add New Property" to get started.</p>';
+                return;
+            }
+            
+            container.innerHTML = properties.map(prop => `
+                <div class="property-card">
+                    <h3>🏢 ${prop.name}</h3>
+                    <p>📍 ${prop.address}</p>
+                    <p>📊 Units: ${prop.units} | 💰 Monthly Rent: KES ${prop.monthlyRent.toLocaleString()}</p>
+                    <p>👥 Tenants: ${tenants.filter(t => t.propertyId === prop.id).length}</p>
+                    <button onclick="deleteProperty(${prop.id})" class="danger">Delete</button>
+                </div>
+            `).join('');
+        }
+
+        function deleteProperty(id) {
+            if (confirm('Delete this property? All associated tenants will also be deleted.')) {
+                properties = properties.filter(p => p.id !== id);
+                tenants = tenants.filter(t => t.propertyId !== id);
+                localStorage.setItem('properties', JSON.stringify(properties));
+                localStorage.setItem('tenants', JSON.stringify(tenants));
+                renderProperties();
+                renderTenants();
+                updateStats();
+                showAlert('Property deleted');
+            }
+        }
+
+        // Tenant Functions
+        function showAddTenantModal() {
+            const propertySelect = document.getElementById('tenantProperty');
+            propertySelect.innerHTML = '<option value="">Select Property</option>' + 
+                properties.map(p => `<option value="${p.id}">${p.name} - KES ${p.monthlyRent}</option>`).join('');
+            document.getElementById('tenantModal').classList.add('active');
+        }
+
+        function saveTenant() {
+            const tenant = {
+                id: Date.now(),
+                name: document.getElementById('tenantName').value,
+                phone: document.getElementById('tenantPhone').value,
+                email: document.getElementById('tenantEmail').value,
+                propertyId: parseInt(document.getElementById('tenantProperty').value),
+                unit: document.getElementById('tenantUnit').value,
+                monthlyRent: parseInt(document.getElementById('tenantRent').value),
+                startDate: document.getElementById('tenantStartDate').value,
+                isActive: true
+            };
+            
+            if (!tenant.name || !tenant.phone || !tenant.propertyId) {
+                showAlert('Please fill required fields', 'error');
+                return;
+            }
+            
+            tenants.push(tenant);
+            localStorage.setItem('tenants', JSON.stringify(tenants));
+            renderTenants();
+            closeModal('tenantModal');
+            updateStats();
+            showAlert('Tenant added successfully!');
+            
+            // Send welcome SMS (simulated)
+            simulateSMS(tenant.phone, `Welcome ${tenant.name}! Your rent of KES ${tenant.monthlyRent} is due monthly.`);
+        }
+
+        function renderTenants() {
+            const container = document.getElementById('tenantsList');
+            if (tenants.length === 0) {
+                container.innerHTML = '<p>No tenants yet. Click "Add New Tenant" to get started.</p>';
+                return;
+            }
+            
+            container.innerHTML = `
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr><th>Name</th><th>Phone</th><th>Property</th><th>Unit</th><th>Monthly Rent</th><th>Status</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody>
+                            ${tenants.map(tenant => {
+                                const property = properties.find(p => p.id === tenant.propertyId);
+                                const lastPayment = payments.filter(p => p.tenantId === tenant.id).sort((a,b) => new Date(b.date) - new Date(a.date))[0];
+                                const status = lastPayment && new Date(lastPayment.date).getMonth() === new Date().getMonth() ? 'Paid' : 'Pending';
+                                return `
+                                    <tr>
+                                        <td>${tenant.name}</td>
+                                        <td>${tenant.phone}</td>
+                                        <td>${property?.name || 'N/A'}</td>
+                                        <td>${tenant.unit}</td>
+                                        <td>KES ${tenant.monthlyRent.toLocaleString()}</td>
+                                        <td class="status-${status.toLowerCase()}">${status}</td>
+                                        <td><button onclick="deleteTenant(${tenant.id})" class="danger">Delete</button></td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function deleteTenant(id) {
+            if (confirm('Delete this tenant?')) {
+                tenants = tenants.filter(t => t.id !== id);
+                localStorage.setItem('tenants', JSON.stringify(tenants));
+                renderTenants();
+                updateStats();
+                showAlert('Tenant deleted');
+            }
+        }
+
+        // Payment Functions
+        function showRecordPaymentModal() {
+            const tenantSelect = document.getElementById('paymentTenant');
+            tenantSelect.innerHTML = '<option value="">Select Tenant</option>' + 
+                tenants.map(t => `<option value="${t.id}">${t.name} - KES ${t.monthlyRent}</option>`).join('');
+            document.getElementById('paymentDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('paymentModal').classList.add('active');
+        }
+
+        function recordPayment() {
+            const payment = {
+                id: Date.now(),
+                tenantId: parseInt(document.getElementById('paymentTenant').value),
+                amount: parseInt(document.getElementById('paymentAmount').value),
+                method: document.getElementById('paymentMethod').value,
+                reference: document.getElementById('paymentReference').value,
+                date: document.getElementById('paymentDate').value,
+                createdAt: new Date().toISOString()
+            };
+            
+            if (!payment.tenantId || !payment.amount) {
+                showAlert('Please select tenant and enter amount', 'error');
+                return;
+            }
+            
+            payments.push(payment);
+            localStorage.setItem('payments', JSON.stringify(payments));
+            
+            // Generate receipt
+            generateReceipt(payment);
+            
+            renderPayments();
+            closeModal('paymentModal');
+            updateStats();
+            showAlert('Payment recorded and receipt generated!');
+            
+            // Send SMS receipt
+            const tenant = tenants.find(t => t.id === payment.tenantId);
+            if (tenant) {
+                simulateSMS(tenant.phone, `Payment Receipt: KES ${payment.amount} received on ${payment.date}. Ref: ${payment.reference}`);
+            }
+        }
+
+        function generateReceipt(payment) {
+            const tenant = tenants.find(t => t.id === payment.tenantId);
+            const receipt = {
+                id: Date.now(),
+                paymentId: payment.id,
+                tenantName: tenant?.name,
+                amount: payment.amount,
+                date: payment.date,
+                reference: payment.reference,
+                generatedAt: new Date().toISOString()
+            };
+            
+            console.log('Receipt generated:', receipt);
+            showAlert(`Receipt generated for ${tenant?.name} - KES ${payment.amount}`);
+        }
+
+        function renderPayments() {
+            const container = document.getElementById('paymentsList');
+            if (payments.length === 0) {
+                container.innerHTML = '<p>No payments recorded yet.</p>';
+                return;
+            }
+            
+            container.innerHTML = `
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr><th>Date</th><th>Tenant</th><th>Amount</th><th>Method</th><th>Reference</th></tr>
+                        </thead>
+                        <tbody>
+                            ${payments.sort((a,b) => new Date(b.date) - new Date(a.date)).map(payment => {
+                                const tenant = tenants.find(t => t.id === payment.tenantId);
+                                return `
+                                    <tr>
+                                        <td>${payment.date}</td>
+                                        <td>${tenant?.name || 'Unknown'}</td>
+                                        <td>KES ${payment.amount.toLocaleString()}</td>
+                                        <td>${payment.method}</td>
+                                        <td>${payment.reference}</td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        // Invoice Functions
+        function processMonthlyInvoices() {
+            const currentDate = new Date();
+            const currentMonth = currentDate.getMonth();
+            const currentYear = currentDate.getFullYear();
+            
+            tenants.forEach(tenant => {
+                // Check if invoice already exists for this month
+                const existingInvoice = invoices.find(inv => 
+                    inv.tenantId === tenant.id && 
+                    inv.month === currentMonth && 
+                    inv.year === currentYear
+                );
+                
+                if (!existingInvoice) {
+                    const invoice = {
+                        id: Date.now() + tenant.id,
+                        tenantId: tenant.id,
+                        tenantName: tenant.name,
+                        tenantPhone: tenant.phone,
+                        amount: tenant.monthlyRent,
+                        month: currentMonth,
+                        year: currentYear,
+                        dueDate: new Date(currentYear, currentMonth, 5).toISOString(),
+                        status: 'pending',
+                        createdAt: new Date().toISOString()
+                    };
+                    
+                    invoices.push(invoice);
+                    
+                    // Send invoice via SMS
+                    simulateSMS(tenant.phone, `Rent Invoice: KES ${tenant.monthlyRent} due by ${invoice.dueDate.split('T')[0]}. Property: ${properties.find(p => p.id === tenant.propertyId)?.name}`);
+                }
+            });
+            
+            localStorage.setItem('invoices', JSON.stringify(invoices));
+            renderInvoices();
+            showAlert(`Invoices generated for ${tenants.length} tenants!`);
+        }
+
+        function renderInvoices() {
+            const container = document.getElementById('invoicesList');
+            if (invoices.length === 0) {
+                container.innerHTML = '<p>No invoices generated. Click "Generate Monthly Invoices" to start.</p>';
+                return;
+            }
+            
+            container.innerHTML = `
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr><th>Month/Year</th><th>Tenant</th><th>Amount</th><th>Due Date</th><th>Status</th><th>Action</th></tr>
+                        </thead>
+                        <tbody>
+                            ${invoices.sort((a,b) => new Date(b.dueDate) - new Date(a.dueDate)).map(inv => {
+                                const payment = payments.find(p => p.tenantId === inv.tenantId && 
+                                    new Date(p.date).getMonth() === inv.month);
+                                const status = payment ? 'Paid' : inv.status;
+                                return `
+                                    <tr>
+                                        <td>${inv.month+1}/${inv.year}</td>
+                                        <td>${inv.tenantName}</td>
+                                        <td>KES ${inv.amount.toLocaleString()}</td>
+                                        <td>${inv.dueDate.split('T')[0]}</td>
+                                        <td class="status-${status.toLowerCase()}">${status}</td>
+                                        <td><button onclick="sendInvoiceReminder(${inv.id})">Send Reminder</button></td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function sendInvoiceReminder(invoiceId) {
+            const invoice = invoices.find(i => i.id === invoiceId);
+            if (invoice) {
+                simulateSMS(invoice.tenantPhone, `REMINDER: Rent of KES ${invoice.amount} is due. Please make payment to avoid penalties.`);
+                showAlert(`Reminder sent to ${invoice.tenantName}`);
+            }
+        }
+
+        // M-Pesa Functions
+        function renderMpesaTab() {
+            const tenantSelect = document.getElementById('mpesaTenant');
+            tenantSelect.innerHTML = '<option value="">Select Tenant</option>' + 
+                tenants.map(t => `<option value="${t.id}">${t.name} - KES ${t.monthlyRent}</option>`).join('');
+            
+            const transactionsContainer = document.getElementById('mpesaTransactions');
+            if (mpesaTransactions.length === 0) {
+                transactionsContainer.innerHTML = '<p>No M-Pesa transactions processed yet.</p>';
+                return;
+            }
+            
+            transactionsContainer.innerHTML = `
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr><th>Date</th><th>Code</th><th>Phone</th><th>Amount</th><th>Tenant</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                            ${mpesaTransactions.map(trans => `
+                                <tr>
+                                    <td>${new Date(trans.timestamp).toLocaleString()}</td>
+                                    <td>${trans.code}</td>
+                                    <td>${trans.phone}</td>
+                                    <td>KES ${trans.amount.toLocaleString()}</td>
+                                    <td>${trans.tenantName}</td>
+                                    <td class="status-paid">Success</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function processMpesaPayment() {
+            const mpesaCode = document.getElementById('mpesaCode').value;
+            const phone = document.getElementById('mpesaPhone').value;
+            const amount = parseInt(document.getElementById('mpesaAmount').value);
+            const tenantId = parseInt(document.getElementById('mpesaTenant').value);
+            
+            if (!mpesaCode || !phone || !amount || !tenantId) {
+                showAlert('Please fill all M-Pesa payment details', 'error');
+                return;
+            }
+            
+            // Validate M-Pesa code format (simulated)
+            if (!mpesaCode.match(/^[A-Z0-9]{10}$/i)) {
+                showAlert('Invalid M-Pesa transaction code format', 'error');
+                return;
+            }
+            
+            const tenant = tenants.find(t => t.id === tenantId);
+            if (!tenant) {
+                showAlert('Tenant not found', 'error');
+                return;
+            }
+            
+            // Record the payment automatically
+            const payment = {
+                id: Date.now(),
+                tenantId: tenantId,
+                amount: amount,
+                method: 'M-Pesa',
+                reference: mpesaCode,
+                date: new Date().toISOString().split('T')[0],
+                createdAt: new Date().toISOString()
+            };
+            
+            payments.push(payment);
+            localStorage.setItem('payments', JSON.stringify(payments));
+            
+            // Record M-Pesa transaction
+            const mpesaTransaction = {
+                id: Date.now(),
+                code: mpesaCode,
+                phone: phone,
+                amount: amount,
+                tenantId: tenantId,
+                tenantName: tenant.name,
+                timestamp: new Date().toISOString()
+            };
+            
+            mpesaTransactions.push(mpesaTransaction);
+            localStorage.setItem('mpesaTransactions', JSON.stringify(mpesaTransactions));
+            
+            // Generate receipt automatically
+            generateReceipt(payment);
+            
+            // Clear form
+            document.getElementById('mpesaCode').value = '';
+            document.getElementById('mpesaPhone').value = '';
+            document.getElementById('mpesaAmount').value = '';
+            document.getElementById('mpesaTenant').value = '';
+            
+            renderMpesaTab();
+            renderPayments();
+            updateStats();
+            showAlert(`M-Pesa payment of KES ${amount} from ${tenant.name} processed successfully! Receipt sent.`);
+            
+            // Send confirmation SMS
+            simulateSMS(tenant.phone, `M-Pesa payment of KES ${amount} received. Transaction code: ${mpesaCode}. Thank you for your payment!`);
+        }
+
+        // Simulate SMS sending (in real app, this would integrate with an SMS gateway)
+        function simulateSMS(phoneNumber, message) {
+            console.log(`📱 SMS to ${phoneNumber}: ${message}`);
+            showAlert(`SMS sent to ${phoneNumber}`);
+        }
+
+        // Initialize app
+        function init() {
+            updateStats();
+            renderProperties();
+            renderTenants();
+            renderPayments();
+            renderInvoices();
+            
+            // Auto-generate invoices on the 1st of each month (simulated on load)
+            const today = new Date();
+            if (today.getDate() === 1 || localStorage.getItem('lastInvoiceGen') !== today.getMonth().toString()) {
+                processMonthlyInvoices();
+                localStorage.setItem('lastInvoiceGen', today.getMonth().toString());
+            }
+        }
+        
+        init();
+    </script>
+</body>
+</html>
